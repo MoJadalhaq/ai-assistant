@@ -150,4 +150,4 @@ MIT, see [LICENSE](LICENSE). The hotel, its guests and all the data are fictiona
 
 ## Author
 
-Built by Mohammed Jadalhaq: [jadalhaq.com](https://jadalhaq.com) · [GitHub](https://github.com/MoJadalhaq) · [LinkedIn](https://www.linkedin.com/in/mohammedjadalhaq/)
+Built by Mohammed Jadalhaq: [portfolio.jadalhaq.com](https://portfolio.jadalhaq.com) · [GitHub](https://github.com/MoJadalhaq) · [LinkedIn](https://www.linkedin.com/in/mohammedjadalhaq/)

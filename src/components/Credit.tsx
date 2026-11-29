@@ -1,6 +1,6 @@
 import { useStrings } from "../store/ui-store.ts";
 
-const AUTHOR_SITE = "https://jadalhaq.com";
+const AUTHOR_SITE = "https://portfolio.jadalhaq.com";
 const AUTHOR_GITHUB = "https://github.com/MoJadalhaq";
 const AUTHOR_LINKEDIN = "https://www.linkedin.com/in/mohammedjadalhaq/";
 
