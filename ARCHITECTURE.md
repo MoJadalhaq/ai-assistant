@@ -143,6 +143,13 @@ The payload is in [docs/handoff-webhook.md](docs/handoff-webhook.md).
 React, Zustand and Tailwind, no router (two pages, picked by path). Arabic and English are a
 typed strings object rather than an i18n library.
 
+- Visual design: warm stone neutrals and one accent colour, clay (a Red Sea terracotta), used only
+  for the guest's messages, primary actions, links and things that need attention. IBM Plex Sans
+  Arabic for text, IBM Plex Serif for a few display headings. Structure over decoration: a plain
+  list of example questions, booking and ticket slips with label/value rows, ticket rows and a
+  bookings table on the dashboard, instead of pill badges and a grid of identical cards. All of it
+  is defined once in `src/index.css`.
+
 - `dir` on `<html>` flips the layout; components use logical utilities (`ms-`, `me-`,
   `rounded-ee-`), so there is no Arabic-only CSS.
 - Every message has `dir="auto"`: an Arabic reply reads right to left even in the English UI.

@@ -5,12 +5,29 @@
    by the header toggle), not only the device setting, so visitors can switch it themselves. */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
-/* IBM Plex Sans Arabic covers Arabic and Latin in one family, so mixed messages look consistent. */
 @theme {
+  /* Type. IBM Plex Sans Arabic for all text: one family for Arabic and Latin, so mixed messages look
+     consistent. IBM Plex Serif for the few display headings (a hotel, not a dev tool); Arabic in a
+     display heading falls back to Plex Sans Arabic, its sibling. */
   --font-sans: "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "IBM Plex Serif", "IBM Plex Sans Arabic", ui-serif, Georgia, serif;
 
-  /* Cards, panels and the header: white in light mode, dark slate in dark mode (bg-surface). */
-  --color-surface: #ffffff;
+  /* Colour. Warm stone neutrals, plus one accent used sparingly: clay, a Red Sea coast terracotta.
+     It marks the guest's messages, primary buttons, links and the few things that need attention.
+     Everything else is neutral, so the accent means something when it appears. */
+  --color-canvas: oklch(97.6% 0.008 80); /* page background: warm off-white */
+  --color-surface: #ffffff; /* panels, the header, the composer */
+  --color-clay-50: oklch(97.4% 0.013 52);
+  --color-clay-100: oklch(94.4% 0.03 50);
+  --color-clay-200: oklch(88.8% 0.058 47);
+  --color-clay-300: oklch(80.8% 0.092 45);
+  --color-clay-400: oklch(71% 0.128 43);
+  --color-clay-500: oklch(62% 0.146 41);
+  --color-clay-600: oklch(54% 0.142 39);
+  --color-clay-700: oklch(47% 0.128 38);
+  --color-clay-800: oklch(40% 0.108 37);
+  --color-clay-900: oklch(33.5% 0.088 36);
+  --color-clay-950: oklch(24% 0.062 35);
 
   /* Motion: one set of curves for the whole site, so everything moves the same way.
      A strong ease-out starts fast (the interface answers at once) and settles softly.
@@ -35,29 +52,30 @@ html {
   color-scheme: light;
 }
 
-/* Dark theme. Instead of a dark: variant on every grey, the slate scale is flipped: the light
-   slates become dark ones and the other way round. So text-slate-900 (body text) turns light and
-   bg-slate-50 (the page) turns dark everywhere at once, with the same steps between shades.
-   Accent colours (teal, amber, red...) are used both as fills and as text, so they get explicit
-   dark: variants in the components instead. Values are Tailwind's own slate palette. */
+/* Dark theme. Instead of a dark: variant on every grey, the stone scale is flipped: the light
+   stones become dark ones and the other way round. So text-stone-900 (body text) turns light and
+   bg-stone-50 turns dark everywhere at once, with the same steps between shades. The clay accent
+   is used both as a fill and as text, so it gets explicit dark: variants in the components.
+   Values are Tailwind's own stone palette. */
 html[data-theme="dark"] {
   color-scheme: dark;
-  --color-surface: oklch(20.8% 0.042 265.755); /* slate-900 */
-  --color-slate-50: oklch(12.9% 0.042 264.695); /* slate-950: page background */
-  --color-slate-100: oklch(27.9% 0.041 260.031); /* slate-800: hover, shading, soft lines */
-  --color-slate-200: oklch(37.2% 0.044 257.287); /* slate-700: borders */
-  --color-slate-300: oklch(44.6% 0.043 257.281); /* slate-600: strong borders */
-  --color-slate-400: oklch(55.4% 0.046 257.417); /* slate-500 */
-  --color-slate-500: oklch(70.4% 0.04 256.788); /* slate-400: faint text */
-  --color-slate-600: oklch(86.9% 0.022 252.894); /* slate-300: muted text */
-  --color-slate-700: oklch(92.9% 0.013 255.508); /* slate-200 */
-  --color-slate-800: oklch(96.8% 0.007 247.896); /* slate-100 */
-  --color-slate-900: oklch(98.4% 0.003 247.858); /* slate-50: main text */
-  --color-slate-950: #ffffff;
+  --color-canvas: oklch(15.6% 0.004 52); /* between stone-950 and stone-900 */
+  --color-surface: oklch(21.6% 0.006 56.043); /* stone-900 */
+  --color-stone-50: oklch(18.5% 0.005 54); /* table heads, slip headers: a step below the surface */
+  --color-stone-100: oklch(26.8% 0.007 34.298); /* stone-800: hover, shading */
+  --color-stone-200: oklch(32% 0.008 50); /* lines and borders */
+  --color-stone-300: oklch(40% 0.01 60); /* strong borders */
+  --color-stone-400: oklch(55.3% 0.013 58.071); /* stone-500 */
+  --color-stone-500: oklch(70.9% 0.01 56.259); /* stone-400: faint text */
+  --color-stone-600: oklch(86.9% 0.005 56.366); /* stone-300: muted text */
+  --color-stone-700: oklch(92.3% 0.003 48.717); /* stone-200 */
+  --color-stone-800: oklch(97% 0.001 106.424); /* stone-100 */
+  --color-stone-900: oklch(98.5% 0.001 106.423); /* stone-50: main text */
+  --color-stone-950: #ffffff;
 }
 
 body {
-  @apply bg-slate-50 font-sans text-slate-900 antialiased;
+  @apply bg-canvas font-sans text-stone-900 antialiased;
 }
 
 /* Set for one frame while the theme switches (src/store/ui-store.ts), so all colours change together. */
@@ -101,18 +119,18 @@ body {
   }
 }
 .about-dialog::backdrop {
-  background-color: rgb(15 23 42 / 0);
+  background-color: rgb(28 25 23 / 0);
   transition-property: background-color, display, overlay;
   transition-duration: 150ms;
   transition-behavior: allow-discrete;
 }
 .about-dialog[open]::backdrop {
-  background-color: rgb(15 23 42 / 0.5);
+  background-color: rgb(28 25 23 / 0.5);
   transition-duration: 250ms;
 }
 @starting-style {
   .about-dialog[open]::backdrop {
-    background-color: rgb(15 23 42 / 0);
+    background-color: rgb(28 25 23 / 0);
   }
 }
 

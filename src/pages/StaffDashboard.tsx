@@ -1,16 +1,17 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import type { StaffBooking, StaffOverview, StaffTicket } from "../../shared/api-types.ts";
-import type { Urgency } from "../../shared/types.ts";
+import type { BookingStatus } from "../../shared/types.ts";
 import type { StaffClientError } from "../api/staff-client.ts";
 import { fetchOverview, resetDemoData, resolveTicket } from "../api/staff-client.ts";
 import { AboutButton } from "../components/AboutDialog.tsx";
 import { Credit } from "../components/Credit.tsx";
+import { URGENCY_DOT } from "../components/EventCards.tsx";
 import { Header, PageLink } from "../components/Header.tsx";
 import { ConversationView } from "../components/staff/ConversationView.tsx";
 import { FreeRoomsGrid } from "../components/staff/FreeRoomsGrid.tsx";
 import { StatsRow } from "../components/staff/StatsRow.tsx";
-import { formatAmount, formatDate, formatDateTime } from "../lib/format.ts";
+import { formatAmount, formatDate, formatDateTime, formatLongDate } from "../lib/format.ts";
 import { useStrings, useUiStore } from "../store/ui-store.ts";
 
 /** How often the dashboard asks for new data. Polling, not WebSockets: simpler, and 5 s is quick enough for a demo. */
@@ -18,8 +19,12 @@ const POLL_MS = 5000;
 
 type Tab = "tickets" | "bookings" | "rooms";
 
+/** Small uppercase labels, only in left-to-right text: spacing out Arabic letters breaks their joins. */
+const LABEL = "text-xs font-medium text-stone-500 ltr:tracking-wider ltr:uppercase";
+
 export function StaffDashboard() {
   const t = useStrings();
+  const language = useUiStore((state) => state.language);
   const { overview, offline, refresh, rebaseline, isNew } = useOverview();
   const [tab, setTab] = useState<Tab>("tickets");
   const [notice, setNotice] = useState<{ text: string; error: boolean } | null>(null);
@@ -39,62 +44,70 @@ export function StaffDashboard() {
   const openTickets = overview?.tickets.filter((ticket) => ticket.status === "open").length ?? 0;
 
   return (
-    <div className="min-h-dvh bg-slate-50">
+    <div className="min-h-dvh bg-canvas">
       <Header label={t.staff.label} wide>
         <PageLink href="/" label={t.staff.openChat} icon="chat" />
       </Header>
 
-      <main className="mx-auto max-w-5xl px-4 py-4 tabular-nums">
-        <div className="flex flex-wrap items-start gap-3 rounded-xl border border-amber-200 dark:border-amber-900 bg-amber-50 dark:bg-amber-950/40 p-3 text-sm text-amber-950 dark:text-amber-100">
-          <p className="min-w-0 flex-1 basis-60">
-            {t.staff.demoNotice} <AboutButton showDashboardLink={false} />
-          </p>
+      <main className="mx-auto max-w-6xl px-4 pb-12 tabular-nums sm:px-6">
+        {/* Page title: what this is, which day, and whether the data is live. */}
+        <div className="flex flex-wrap items-end justify-between gap-4 pt-7 pb-5">
+          <div>
+            <h2 className="font-display text-[28px] leading-tight font-semibold tracking-[-0.01em] text-stone-900">{t.staff.pageTitle}</h2>
+            <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-stone-500">
+              {overview && <span>{formatLongDate(overview.today, language)}</span>}
+              <span className={`inline-flex items-center gap-1.5 ${offline ? "text-red-700 dark:text-red-300" : ""}`} aria-live="polite">
+                <span className={`size-1.5 rounded-full ${offline ? "bg-red-500" : "bg-emerald-500"}`} aria-hidden="true" />
+                {offline ? t.staff.offline : t.staff.live}
+              </span>
+            </p>
+          </div>
           <button
             type="button"
             onClick={handleReset}
             disabled={resetting}
-            className="press shrink-0 rounded-lg border border-amber-300 dark:border-amber-800 bg-surface px-3 py-1.5 font-medium hover:bg-amber-100 dark:hover:bg-amber-900/50 disabled:opacity-60"
+            className="press h-9 rounded-md border border-stone-300 bg-surface px-3.5 text-sm font-medium text-stone-700 hover:bg-stone-100 disabled:opacity-60"
           >
             {resetting ? t.staff.resetting : t.staff.reset}
           </button>
         </div>
 
+        <p className="border-t border-stone-200 pt-3 text-sm text-stone-500">
+          {t.staff.demoNotice} <AboutButton showDashboardLink={false} />
+        </p>
         {notice && (
-          <p role="status" className={`mt-3 text-sm ${notice.error ? "text-red-700 dark:text-red-300" : "text-teal-800 dark:text-teal-200"}`}>
+          <p role="status" className={`mt-2 text-sm ${notice.error ? "text-red-700 dark:text-red-300" : "text-clay-700 dark:text-clay-300"}`}>
             {notice.text}
           </p>
         )}
 
         {overview && (
-          <div className="mt-4">
+          <div className="mt-6">
             <StatsRow overview={overview} />
           </div>
         )}
 
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
-          <div role="tablist" className="flex max-w-full gap-1 overflow-x-auto rounded-xl bg-slate-200/70 p-1">
-            <TabButton active={tab === "tickets"} onClick={() => setTab("tickets")}>
-              {t.staff.tickets}
-              {openTickets > 0 && (
-                <span className="ms-1.5 rounded-full bg-red-600 px-1.5 text-xs text-white">{t.staff.openCount(openTickets)}</span>
-              )}
-            </TabButton>
-            <TabButton active={tab === "bookings"} onClick={() => setTab("bookings")}>
-              {t.staff.bookings} <span className="text-slate-500">({overview?.bookings.length ?? 0})</span>
-            </TabButton>
-            <TabButton active={tab === "rooms"} onClick={() => setTab("rooms")}>
-              {t.staff.freeRooms}
-            </TabButton>
-          </div>
-          <p className={`text-xs ${offline ? "text-red-700 dark:text-red-300" : "text-slate-500"}`} aria-live="polite">
-            <span className={`me-1 inline-block size-2 rounded-full ${offline ? "bg-red-500" : "bg-emerald-500"}`} />
-            {offline ? t.staff.offline : t.staff.live}
-          </p>
+        <div role="tablist" className="mt-9 flex gap-6 overflow-x-auto border-b border-stone-200">
+          <TabButton active={tab === "tickets"} onClick={() => setTab("tickets")}>
+            {t.staff.tickets}
+            {openTickets > 0 && (
+              <span className="ms-2 rounded-full bg-clay-700 px-1.5 py-px text-[11px] font-semibold text-white" aria-label={t.staff.openCount(openTickets)}>
+                {openTickets}
+              </span>
+            )}
+          </TabButton>
+          <TabButton active={tab === "bookings"} onClick={() => setTab("bookings")}>
+            {t.staff.bookings}
+            <span className="ms-2 text-stone-400">{overview?.bookings.length ?? 0}</span>
+          </TabButton>
+          <TabButton active={tab === "rooms"} onClick={() => setTab("rooms")}>
+            {t.staff.freeRooms}
+          </TabButton>
         </div>
 
-        <section className="mt-3">
+        <section className="mt-5">
           {!overview ? (
-            <p className="py-10 text-center text-slate-500">{t.staff.loading}</p>
+            <p className="py-12 text-center text-stone-500">{t.staff.loading}</p>
           ) : tab === "tickets" ? (
             <TicketList
               tickets={overview.tickets}
@@ -103,13 +116,13 @@ export function StaffDashboard() {
               onError={(error) => setNotice({ text: t.staff.errors[error], error: true })}
             />
           ) : tab === "bookings" ? (
-            <BookingList overview={overview} isNew={isNew} />
+            <BookingTable overview={overview} isNew={isNew} />
           ) : (
             <FreeRoomsGrid overview={overview} />
           )}
         </section>
 
-        <Credit className="mt-10 text-center text-xs text-slate-500" />
+        <Credit className="mt-14 border-t border-stone-200 pt-5 text-xs text-stone-500" />
       </main>
     </div>
   );
@@ -164,15 +177,16 @@ function useOverview() {
 }
 
 const ticketKey = (ticket: StaffTicket) => `ticket-${ticket.id}`;
-
-/**
- * A ticket or booking that arrives while the dashboard is open is outlined and slides in from
- * 8px above (300ms). @starting-style only applies when the card is first added to the page, so
- * cards that were there at load, and the 5-second refreshes, never move.
- */
-const ARRIVAL = "ring-2 ring-teal-400 starting:-translate-y-2 starting:opacity-0";
 const bookingKey = (booking: StaffBooking) => `booking-${booking.id}`;
 
+/**
+ * A ticket or booking that arrives while the dashboard is open gets a warm tint and slides in from
+ * 8px above (300ms). @starting-style only applies when the row is first added to the page, so rows
+ * that were there at load, and the 5-second refreshes, never move.
+ */
+const ARRIVAL = "bg-clay-50 dark:bg-clay-950/40 starting:-translate-y-2 starting:opacity-0";
+
+/** Underlined tabs: the active one is marked by a clay line on the shared border, nothing else. */
 function TabButton({ active, onClick, children }: { active: boolean; onClick: () => void; children: ReactNode }) {
   return (
     <button
@@ -180,18 +194,12 @@ function TabButton({ active, onClick, children }: { active: boolean; onClick: ()
       role="tab"
       aria-selected={active}
       onClick={onClick}
-      className={`press rounded-lg px-2.5 py-1.5 text-sm font-medium whitespace-nowrap sm:px-3 ${active ? "bg-surface text-slate-900 shadow-sm" : "text-slate-600 hover:text-slate-900"}`}
+      className={`-mb-px flex items-center border-b-2 pb-2.5 text-sm font-medium whitespace-nowrap transition-colors ${active ? "border-clay-700 text-stone-900 dark:border-clay-400" : "border-transparent text-stone-500 hover:text-stone-800"}`}
     >
       {children}
     </button>
   );
 }
-
-const URGENCY_STYLE: Record<Urgency, string> = {
-  high: "bg-red-100 dark:bg-red-900/40 text-red-800 dark:text-red-200",
-  normal: "bg-amber-100 dark:bg-amber-900/40 text-amber-900 dark:text-amber-200",
-  low: "bg-slate-200 text-slate-700",
-};
 
 function TicketList({
   tickets,
@@ -205,20 +213,24 @@ function TicketList({
   onError: (error: StaffClientError) => void;
 }) {
   const t = useStrings();
-  if (tickets.length === 0) return <p className="py-10 text-center text-slate-500">{t.staff.emptyTickets}</p>;
+  if (tickets.length === 0) return <p className="py-12 text-center text-stone-500">{t.staff.emptyTickets}</p>;
 
   // Open tickets first: they are the ones that need someone.
   const sorted = [...tickets].sort((a, b) => Number(a.status === "resolved") - Number(b.status === "resolved") || b.id - a.id);
   return (
-    <ul className="grid gap-3 md:grid-cols-2">
+    <ul className="divide-y divide-stone-200 overflow-hidden rounded-xl border border-stone-200 bg-surface">
       {sorted.map((ticket) => (
-        <TicketItem key={ticket.id} ticket={ticket} isNew={isNew(ticketKey(ticket))} onResolved={onResolved} onError={onError} />
+        <TicketRow key={ticket.id} ticket={ticket} isNew={isNew(ticketKey(ticket))} onResolved={onResolved} onError={onError} />
       ))}
     </ul>
   );
 }
 
-function TicketItem({
+/**
+ * One ticket per row, in three columns on wider screens: who and how urgent, what happened, and the
+ * action. Rows instead of cards: staff scan down a list, and the columns line up from row to row.
+ */
+function TicketRow({
   ticket,
   isNew,
   onResolved,
@@ -247,65 +259,84 @@ function TicketItem({
 
   return (
     <li
-      className={`rounded-xl border bg-surface p-4 transition-[opacity,translate] duration-300 ease-out ${resolved ? "border-slate-200 opacity-70" : "border-slate-300"} ${isNew ? ARRIVAL : ""}`}
+      className={`grid gap-3 p-4 transition-[opacity,translate,background-color] duration-300 ease-out sm:grid-cols-[10.5rem_1fr_auto] sm:gap-6 sm:p-5 ${resolved ? "opacity-60" : ""} ${isNew ? ARRIVAL : ""}`}
     >
-      <div className="flex flex-wrap items-center gap-2 text-sm">
-        <span className="font-semibold text-slate-900">#{ticket.id}</span>
-        <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${URGENCY_STYLE[ticket.urgency]}`}>
+      <div className="text-sm">
+        <p className="flex items-center gap-2 text-xs text-stone-500">
+          <span className="font-mono">#{ticket.id}</span>
+          {isNew && <span className="font-medium text-clay-700 dark:text-clay-300">{t.staff.isNew}</span>}
+        </p>
+        <p className="mt-1 flex items-center gap-2 font-medium text-stone-900">
+          <span className={`size-2 shrink-0 rounded-full ${URGENCY_DOT[ticket.urgency]}`} aria-hidden="true" />
           {t.ticket.urgency[ticket.urgency]}
-        </span>
-        <span className="text-slate-700">{t.staff.reasons[ticket.reason]}</span>
-        <Badges isNew={isNew} fromChat={ticket.fromChat} />
+        </p>
+        <p className="mt-0.5 text-stone-600">{t.staff.reasons[ticket.reason]}</p>
+        <p className="mt-1.5 text-xs text-stone-500">
+          {formatDateTime(ticket.createdAt, language)} · {ticket.fromChat ? t.staff.fromChat : t.staff.sample}
+        </p>
       </div>
 
-      <p dir="auto" className="mt-2 text-slate-900">
-        {mainSummary}
-      </p>
-      {otherSummary !== mainSummary && (
-        <p dir="auto" className="mt-1 text-sm text-slate-500">
-          {otherSummary}
+      <div className="min-w-0">
+        <p dir="auto" className="text-[15px] leading-relaxed text-stone-900">
+          {mainSummary}
         </p>
-      )}
-
-      <dl className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-slate-600">
-        {(ticket.guestName || ticket.phone) && (
-          <Detail label={t.staff.guest}>
-            {ticket.guestName && <bdi dir="auto">{ticket.guestName}</bdi>}
-            {ticket.guestName && ticket.phone && " · "}
-            {ticket.phone && <bdi dir="ltr">{ticket.phone}</bdi>}
-          </Detail>
+        {otherSummary !== mainSummary && (
+          <p dir="auto" className="mt-1 text-sm leading-relaxed text-stone-500">
+            {otherSummary}
+          </p>
         )}
-        {ticket.bookingReference && (
-          <Detail label={t.staff.booking}>
-            <bdi className="font-mono">{ticket.bookingReference}</bdi>
-          </Detail>
+
+        {(ticket.guestName || ticket.phone || ticket.bookingReference) && (
+          <dl className="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-sm">
+            {(ticket.guestName || ticket.phone) && (
+              <Detail label={t.staff.guest}>
+                {ticket.guestName && <bdi dir="auto">{ticket.guestName}</bdi>}
+                {ticket.guestName && ticket.phone && <span className="text-stone-400"> · </span>}
+                {ticket.phone && <bdi dir="ltr">{ticket.phone}</bdi>}
+              </Detail>
+            )}
+            {ticket.bookingReference && (
+              <Detail label={t.staff.booking}>
+                <bdi className="font-mono">{ticket.bookingReference}</bdi>
+              </Detail>
+            )}
+          </dl>
         )}
-      </dl>
 
-      {ticket.fromChat && (
-        <>
-          <button
-            type="button"
-            onClick={() => setShowChat(!showChat)}
-            aria-expanded={showChat}
-            className="mt-2 text-sm font-medium text-teal-700 dark:text-teal-300 underline underline-offset-2 hover:text-teal-900 dark:hover:text-teal-200"
-          >
-            {showChat ? t.staff.conversation.hide : t.staff.conversation.show}
-          </button>
-          {showChat && <ConversationView ticketId={ticket.id} />}
-        </>
-      )}
+        {ticket.fromChat && (
+          <>
+            <button
+              type="button"
+              onClick={() => setShowChat(!showChat)}
+              aria-expanded={showChat}
+              className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-clay-700 hover:text-clay-900 dark:text-clay-300 dark:hover:text-clay-200"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                className={`size-3.5 transition-transform duration-200 ease-out ${showChat ? "rotate-90" : "rtl:rotate-180"}`}
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                aria-hidden="true"
+              >
+                <path d="M9 6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+              {showChat ? t.staff.conversation.hide : t.staff.conversation.show}
+            </button>
+            {showChat && <ConversationView ticketId={ticket.id} />}
+          </>
+        )}
+      </div>
 
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2 text-xs text-slate-500">
-        <span>{formatDateTime(ticket.createdAt, language)}</span>
+      <div className="sm:text-end">
         {resolved ? (
-          <span>{t.staff.resolvedAt(ticket.resolvedAt ? formatDateTime(ticket.resolvedAt, language) : "")}</span>
+          <p className="text-xs text-stone-500">{t.staff.resolvedAt(ticket.resolvedAt ? formatDateTime(ticket.resolvedAt, language) : "")}</p>
         ) : (
           <button
             type="button"
             onClick={handleResolve}
             disabled={saving}
-            className="press rounded-lg bg-teal-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-teal-800 disabled:opacity-60"
+            className="press h-9 rounded-md border border-stone-300 bg-surface px-3.5 text-sm font-medium whitespace-nowrap text-stone-800 hover:border-stone-400 hover:bg-stone-100 disabled:opacity-60"
           >
             {saving ? t.staff.saving : t.staff.resolve}
           </button>
@@ -315,70 +346,92 @@ function TicketItem({
   );
 }
 
-function BookingList({ overview, isNew }: { overview: StaffOverview; isNew: (key: string) => boolean }) {
+const STATUS_DOT: Record<BookingStatus, string> = {
+  hold: "bg-amber-500",
+  confirmed: "bg-emerald-600 dark:bg-emerald-400",
+  cancelled: "bg-stone-400",
+};
+
+/**
+ * Bookings as a table: a list of records with the same fields is exactly what tables are for, and
+ * the columns let staff compare dates and totals at a glance. Scrolls sideways on a phone.
+ */
+function BookingTable({ overview, isNew }: { overview: StaffOverview; isNew: (key: string) => boolean }) {
   const t = useStrings();
   const language = useUiStore((state) => state.language);
-  if (overview.bookings.length === 0) return <p className="py-10 text-center text-slate-500">{t.staff.emptyBookings}</p>;
+  if (overview.bookings.length === 0) return <p className="py-12 text-center text-stone-500">{t.staff.emptyBookings}</p>;
 
   const roomName = (code: string) => {
     const room = overview.rooms.find((entry) => entry.code === code);
     return room ? (language === "ar" ? room.nameAr : room.nameEn) : code;
   };
+  const columns = [t.staff.table.reference, t.staff.table.guest, t.staff.table.room, t.staff.table.stay, t.staff.table.guests, t.staff.table.total, t.staff.table.status, t.staff.table.created];
 
   return (
-    <ul className="grid gap-3 md:grid-cols-2">
-      {overview.bookings.map((booking) => {
-        const fresh = isNew(bookingKey(booking));
-        const details = [
-          `${formatDate(booking.checkIn, language)} ${language === "ar" ? "←" : "→"} ${formatDate(booking.checkOut, language)}`,
-          t.booking.nights(booking.nights),
-          t.booking.guests(booking.guests),
-          ...(booking.rooms > 1 ? [t.booking.rooms(booking.rooms)] : []),
-        ];
-        return (
-          <li key={booking.id} className={`rounded-xl border border-slate-300 bg-surface p-4 transition-[opacity,translate] duration-300 ease-out ${fresh ? ARRIVAL : ""}`}>
-            <div className="flex flex-wrap items-center gap-2 text-sm">
-              <bdi className="font-mono text-base font-semibold tracking-wide text-slate-900">{booking.referenceCode}</bdi>
-              <span className="rounded-full bg-sky-100 dark:bg-sky-900/40 px-2 py-0.5 text-xs font-medium text-sky-900 dark:text-sky-200">
-                {t.staff.bookingStatus[booking.status]}
-              </span>
-              <Badges isNew={fresh} fromChat={booking.fromChat} />
-            </div>
-            <p className="mt-2 font-medium text-slate-900">{roomName(booking.roomCode)}</p>
-            <p className="text-sm text-slate-600">{details.join(" · ")}</p>
-            <dl className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-slate-600">
-              <Detail label={t.staff.guest}>
-                <bdi dir="auto">{booking.guestName}</bdi> · <bdi dir="ltr">{booking.phone}</bdi>
-              </Detail>
-            </dl>
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2 text-xs text-slate-500">
-              <span className="text-sm font-semibold text-slate-900">
-                {formatAmount(booking.totalHalalas / 100, language)} {t.currency}
-              </span>
-              <span>{formatDateTime(booking.createdAt, language)}</span>
-            </div>
-          </li>
-        );
-      })}
-    </ul>
-  );
-}
-
-function Badges({ isNew, fromChat }: { isNew: boolean; fromChat: boolean }) {
-  const t = useStrings();
-  return (
-    <>
-      {isNew && <span className="rounded-full bg-teal-600 px-2 py-0.5 text-xs font-medium text-white">{t.staff.isNew}</span>}
-      <span className="ms-auto text-xs text-slate-500">{fromChat ? t.staff.fromChat : t.staff.sample}</span>
-    </>
+    <div className="overflow-x-auto rounded-xl border border-stone-200 bg-surface">
+      <table className="w-full text-sm">
+        <thead className="border-b border-stone-200 bg-stone-50">
+          <tr>
+            {columns.map((column) => (
+              <th key={column} scope="col" className={`px-4 py-2.5 text-start whitespace-nowrap ${LABEL}`}>
+                {column}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-stone-200">
+          {overview.bookings.map((booking) => {
+            const fresh = isNew(bookingKey(booking));
+            return (
+              <tr key={booking.id} className={`align-top transition-[opacity,translate,background-color] duration-300 ease-out ${fresh ? ARRIVAL : ""}`}>
+                <td className="px-4 py-3 whitespace-nowrap">
+                  <bdi className="font-mono font-medium text-stone-900">{booking.referenceCode}</bdi>
+                  <span className="mt-0.5 block text-xs text-stone-500">
+                    {booking.fromChat ? t.staff.fromChat : t.staff.sample}
+                    {fresh && <span className="font-medium text-clay-700 dark:text-clay-300"> · {t.staff.isNew}</span>}
+                  </span>
+                </td>
+                <td className="px-4 py-3 whitespace-nowrap">
+                  <bdi dir="auto" className="text-stone-900">
+                    {booking.guestName}
+                  </bdi>
+                  <bdi dir="ltr" className="mt-0.5 block text-xs text-stone-500">
+                    {booking.phone}
+                  </bdi>
+                </td>
+                <td className="px-4 py-3 whitespace-nowrap text-stone-800">{roomName(booking.roomCode)}</td>
+                <td className="px-4 py-3 whitespace-nowrap text-stone-800">
+                  {formatDate(booking.checkIn, language)} {language === "ar" ? "←" : "→"} {formatDate(booking.checkOut, language)}
+                  <span className="mt-0.5 block text-xs text-stone-500">{t.booking.nights(booking.nights)}</span>
+                </td>
+                <td className="px-4 py-3 whitespace-nowrap text-stone-800">
+                  {t.booking.guests(booking.guests)}
+                  {booking.rooms > 1 && <span className="mt-0.5 block text-xs text-stone-500">{t.booking.rooms(booking.rooms)}</span>}
+                </td>
+                <td className="px-4 py-3 font-medium whitespace-nowrap text-stone-900">
+                  {formatAmount(booking.totalHalalas / 100, language)} {t.currency}
+                </td>
+                <td className="px-4 py-3 whitespace-nowrap text-stone-800">
+                  <span className="inline-flex items-center gap-2">
+                    <span className={`size-2 rounded-full ${STATUS_DOT[booking.status]}`} aria-hidden="true" />
+                    {t.staff.bookingStatus[booking.status]}
+                  </span>
+                </td>
+                <td className="px-4 py-3 text-xs whitespace-nowrap text-stone-500">{formatDateTime(booking.createdAt, language)}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
   );
 }
 
 function Detail({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="flex gap-1">
-      <dt className="text-slate-500">{label}:</dt>
-      <dd className="text-slate-800">{children}</dd>
+    <div className="flex gap-1.5">
+      <dt className="text-stone-500">{label}</dt>
+      <dd className="text-stone-800">{children}</dd>
     </div>
   );
 }

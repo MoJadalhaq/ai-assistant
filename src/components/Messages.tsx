@@ -5,20 +5,30 @@ import { useStrings } from "../store/ui-store.ts";
 import { EventCard } from "./EventCards.tsx";
 
 // Layout uses logical sides (start/end, not left/right): in Arabic the whole page flips,
-// so the guest's bubbles sit on the left and the receptionist's on the right, as an Arabic reader expects.
+// so the guest's messages sit on the left and the front desk's on the right, as an Arabic reader expects.
 
-export function Bubble({ from, children }: { from: "guest" | "assistant"; children: ReactNode }) {
-  const style =
-    from === "guest"
-      ? "self-end rounded-ee-sm bg-teal-700 text-white"
-      : "self-start rounded-ss-sm border border-slate-200 bg-surface text-slate-800";
-  // A new message fades in from 6px below (200ms), instead of popping into place.
-  // @starting-style (Tailwind's starting: variant) only applies when the element is first added.
+// A new message fades in from 6px below (200ms), instead of popping into place.
+// @starting-style (Tailwind's starting: variant) only applies when the element is first added.
+const ENTER = "transition-[opacity,translate] duration-200 ease-out starting:translate-y-1.5 starting:opacity-0";
+
+/** The guest's own words: the one place the accent colour fills a large area. */
+function GuestMessage({ children }: { children: ReactNode }) {
+  return <div className={`max-w-[85%] self-end rounded-2xl rounded-ee-md bg-clay-700 px-3.5 py-2.5 text-white ${ENTER}`}>{children}</div>;
+}
+
+/**
+ * The front desk's replies are plain text under a small name, like a transcript, not a second
+ * bubble: the reply is what the guest came for, so it gets the full width and no box around it.
+ */
+function FrontDeskMessage({ children }: { children: ReactNode }) {
+  const t = useStrings();
   return (
-    <div
-      className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 shadow-xs transition-[opacity,translate] duration-200 ease-out starting:translate-y-1.5 starting:opacity-0 ${style}`}
-    >
-      {children}
+    <div className={`max-w-[92%] self-start ${ENTER}`}>
+      <p className="mb-1 flex items-center gap-1.5 text-xs font-medium text-stone-500">
+        <span className="size-1.5 rounded-full bg-clay-600 dark:bg-clay-400" aria-hidden="true" />
+        {t.assistantName}
+      </p>
+      <div className="text-[15px] text-stone-800">{children}</div>
     </div>
   );
 }
@@ -51,17 +61,17 @@ export function MessageText({ text }: { text: string }) {
 export function MessageItem({ message }: { message: ChatMessage }) {
   if (message.role === "guest") {
     return (
-      <Bubble from="guest">
+      <GuestMessage>
         <MessageText text={message.text} />
-      </Bubble>
+      </GuestMessage>
     );
   }
   if (message.role === "assistant") {
     return (
       <>
-        <Bubble from="assistant">
+        <FrontDeskMessage>
           <MessageText text={message.text} />
-        </Bubble>
+        </FrontDeskMessage>
         {message.events.map((event, index) => (
           <EventCard key={index} event={event} />
         ))}
@@ -78,14 +88,13 @@ function ErrorNotice({ message }: { message: Extract<ChatMessage, { role: "error
   const canRetry = message.error !== "daily_limit" && message.error !== "demo_quota_used";
 
   return (
-    <div role="alert" className="self-stretch rounded-xl border border-red-200 dark:border-red-900 bg-red-50 dark:bg-red-950/40 px-3.5 py-2.5 text-sm text-red-900 dark:text-red-200">
-      <p>{t.errors[message.error]}</p>
+    <div
+      role="alert"
+      className="flex flex-wrap items-baseline gap-x-3 gap-y-1 self-stretch rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-800 dark:border-red-900 dark:bg-red-950/40 dark:text-red-200"
+    >
+      <p className="flex-1">{t.errors[message.error]}</p>
       {canRetry && (
-        <button
-          type="button"
-          onClick={() => void retry()}
-          className="mt-1.5 font-medium underline underline-offset-2 hover:no-underline"
-        >
+        <button type="button" onClick={() => void retry()} className="font-medium underline underline-offset-2 hover:no-underline">
           {t.retry}
         </button>
       )}
@@ -96,16 +105,12 @@ function ErrorNotice({ message }: { message: Extract<ChatMessage, { role: "error
 export function TypingIndicator() {
   const t = useStrings();
   return (
-    <Bubble from="assistant">
+    <FrontDeskMessage>
       <span className="flex items-center gap-1 py-1.5" role="status" aria-label={t.typing}>
         {[0, 160, 320].map((delay) => (
-          <span
-            key={delay}
-            className="size-2 animate-typing rounded-full bg-slate-500"
-            style={{ animationDelay: `${delay}ms` }}
-          />
+          <span key={delay} className="size-1.5 animate-typing rounded-full bg-stone-500" style={{ animationDelay: `${delay}ms` }} />
         ))}
       </span>
-    </Bubble>
+    </FrontDeskMessage>
   );
 }

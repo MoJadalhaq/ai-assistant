@@ -8,8 +8,9 @@ import { useStrings, useUiStore } from "../../store/ui-store.ts";
 type State = { status: "loading" } | { status: "error"; error: StaffClientError } | { status: "ready"; messages: TranscriptMessage[] };
 
 /**
- * The chat that led to a ticket, loaded when staff open it. Shows which tools the assistant used
- * before each reply, so staff can see what it already checked (availability, a booking) before handing off.
+ * The chat that led to a ticket, loaded when staff open it, as a plain transcript. Shows which tools
+ * the assistant used before each reply, so staff can see what it already checked (availability, a
+ * booking) before handing off.
  */
 export function ConversationView({ ticketId }: { ticketId: number }) {
   const t = useStrings();
@@ -28,29 +29,31 @@ export function ConversationView({ ticketId }: { ticketId: number }) {
     };
   }, [ticketId]);
 
-  if (state.status === "loading") return <p className="mt-2 text-sm text-slate-500">{t.staff.conversation.loading}</p>;
-  if (state.status === "error") return <p className="mt-2 text-sm text-red-700 dark:text-red-300">{t.staff.errors[state.error]}</p>;
-  if (state.messages.length === 0) return <p className="mt-2 text-sm text-slate-500">{t.staff.conversation.empty}</p>;
+  if (state.status === "loading") return <p className="mt-3 text-sm text-stone-500">{t.staff.conversation.loading}</p>;
+  if (state.status === "error") return <p className="mt-3 text-sm text-red-700 dark:text-red-300">{t.staff.errors[state.error]}</p>;
+  if (state.messages.length === 0) return <p className="mt-3 text-sm text-stone-500">{t.staff.conversation.empty}</p>;
 
   return (
-    <ol className="mt-2 max-h-80 space-y-2 overflow-y-auto rounded-lg border border-slate-200 bg-slate-50 p-2 transition-opacity duration-150 ease-out starting:opacity-0">
+    <ol className="mt-3 max-h-96 space-y-4 overflow-y-auto rounded-lg border border-stone-200 bg-canvas p-4 transition-opacity duration-150 ease-out starting:opacity-0">
       {state.messages.map((message, index) => (
-        <li key={index} className={`rounded-lg p-2 text-sm ${message.role === "guest" ? "bg-surface" : "bg-teal-50 dark:bg-teal-950/50"}`}>
-          <p className="flex justify-between gap-2 text-xs text-slate-500">
-            <span className="font-medium">{message.role === "guest" ? t.staff.conversation.guest : t.staff.conversation.assistant}</span>
-            <span>{formatDateTime(message.at, language)}</span>
+        <li key={index} className="text-sm">
+          <p className="flex items-baseline justify-between gap-3 text-xs">
+            <span className={`font-medium ${message.role === "guest" ? "text-stone-900" : "text-clay-700 dark:text-clay-300"}`}>
+              {message.role === "guest" ? t.staff.conversation.guest : t.staff.conversation.assistant}
+            </span>
+            <span className="text-stone-500">{formatDateTime(message.at, language)}</span>
           </p>
           {message.tools.length > 0 && (
-            <p className="mt-1 flex flex-wrap items-center gap-1 text-xs text-slate-500">
+            <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-stone-500">
               {t.staff.conversation.used}
               {message.tools.map((tool, toolIndex) => (
-                <code key={toolIndex} dir="ltr" className="rounded bg-surface px-1.5 py-0.5 text-teal-800 dark:text-teal-200">
+                <code key={toolIndex} dir="ltr" className="rounded bg-stone-100 px-1.5 py-0.5 text-stone-700">
                   {tool}
                 </code>
               ))}
             </p>
           )}
-          <p dir="auto" className="mt-1 whitespace-pre-wrap text-slate-800">
+          <p dir="auto" className="mt-1 leading-relaxed whitespace-pre-wrap text-stone-800">
             {message.text}
           </p>
         </li>

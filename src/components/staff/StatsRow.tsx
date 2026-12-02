@@ -7,8 +7,9 @@ import { useStrings } from "../../store/ui-store.ts";
 const LANGUAGES: Language[] = ["ar", "en", "mixed"];
 
 /**
- * Four numbers a front-desk manager would glance at first. Worked out in the browser from the
- * overview the page already polls, so they cost no extra request.
+ * Four numbers a front-desk manager would glance at first, in one strip with hairline dividers
+ * rather than four separate boxes. Worked out in the browser from the overview the page already
+ * polls, so they cost no extra request.
  */
 export function StatsRow({ overview }: { overview: StaffOverview }) {
   const t = useStrings();
@@ -28,7 +29,8 @@ export function StatsRow({ overview }: { overview: StaffOverview }) {
   })).filter((entry) => entry.count > 0);
 
   return (
-    <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+    // The 1px gaps over a stone background draw the dividers, in a 2x2 grid on phones and a row on desktop.
+    <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-stone-200 bg-stone-200 md:grid-cols-4">
       <Stat label={t.staff.stats.openTickets} value={open.length}>
         {highPriority > 0 && <span className="text-red-700 dark:text-red-300">{t.staff.stats.highPriority(highPriority)}</span>}
       </Stat>
@@ -41,16 +43,16 @@ export function StatsRow({ overview }: { overview: StaffOverview }) {
           ? t.staff.stats.none
           : byLanguage.map((entry) => `${t.staff.stats.languages[entry.language]} ${entry.count}`).join(" · ")}
       </Stat>
-    </div>
+    </dl>
   );
 }
 
 function Stat({ label, value, children }: { label: string; value?: number; children?: ReactNode }) {
   return (
-    <div className="rounded-xl border border-slate-200 bg-surface p-3">
-      <p className="text-xs text-slate-500">{label}</p>
-      {value !== undefined && <p className="mt-1 text-2xl font-semibold tracking-[-0.02em] text-slate-900 tabular-nums">{value}</p>}
-      {children && <p className={`text-xs text-slate-600 ${value === undefined ? "mt-2 text-sm" : ""}`}>{children}</p>}
+    <div className="bg-surface px-4 py-3.5 sm:px-5 sm:py-4">
+      <dt className="text-xs text-stone-500">{label}</dt>
+      {value !== undefined && <dd className="mt-1 text-[28px] leading-none font-semibold tracking-[-0.02em] text-stone-900 tabular-nums">{value}</dd>}
+      {children && <dd className={`text-xs text-stone-500 ${value === undefined ? "mt-2.5 text-sm text-stone-800" : "mt-1.5"}`}>{children}</dd>}
     </div>
   );
 }

@@ -2,33 +2,28 @@ import type { ReactNode } from "react";
 import { useChatStore } from "../store/chat-store.ts";
 import { useStrings, useUiStore } from "../store/ui-store.ts";
 
+/** Every header control looks the same: a quiet square that only shows a background on hover. */
 const ICON_BUTTON =
-  "press flex size-9 shrink-0 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-teal-600";
+  "press flex size-8 shrink-0 items-center justify-center rounded-md sm:size-9 text-stone-500 hover:bg-stone-100 hover:text-stone-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-clay-600";
 
-/** Shared by both pages. `label` names the page next to the demo badge, `wide` matches the dashboard width, `children` are page-specific buttons. */
+/**
+ * Shared by both pages. The product name, then one line of plain text: which hotel and that it's
+ * fictional on the chat, the page name on the dashboard. `wide` matches the dashboard's width;
+ * `children` are the page's own buttons.
+ */
 export function Header({ label, wide, children }: { label?: string; wide?: boolean; children?: ReactNode }) {
   const t = useStrings();
   const language = useUiStore((state) => state.language);
   const toggleLanguage = useUiStore((state) => state.toggleLanguage);
 
   return (
-    <header className="sticky top-0 z-10 border-b border-slate-200 bg-surface/95 backdrop-blur">
-      <div className={`mx-auto flex items-center gap-2 px-4 py-2.5 sm:gap-3 ${wide ? "max-w-5xl" : "max-w-2xl"}`}>
-        <img src="/favicon.svg" alt="" className="size-10 shrink-0 rounded-xl" />
-        <div className="min-w-0 flex-1">
-          <h1 className="truncate text-base leading-tight font-semibold text-slate-900">
-            {t.productName}
-          </h1>
-          <div className="mt-0.5 flex flex-wrap gap-1.5">
-            <span className="max-w-full truncate rounded-full bg-amber-100 dark:bg-amber-900/40 px-2 py-0.5 text-xs font-medium text-amber-900 dark:text-amber-200">
-              {t.demoBadge}
-            </span>
-            {label && (
-              <span className="max-w-full truncate rounded-full bg-teal-100 dark:bg-teal-900/60 px-2 py-0.5 text-xs font-medium text-teal-900 dark:text-teal-100">
-                {label}
-              </span>
-            )}
-          </div>
+    <header className="sticky top-0 z-10 border-b border-stone-200 bg-surface">
+      <div className={`mx-auto flex h-15 items-center gap-0.5 px-4 sm:gap-1.5 ${wide ? "max-w-6xl sm:px-6" : "max-w-2xl"}`}>
+        {/* The mark is decorative: on the narrowest phones its space goes to the title instead. */}
+        <img src="/favicon.svg" alt="" className="hidden size-8 shrink-0 rounded-md min-[400px]:block" />
+        <div className="min-w-0 flex-1 min-[400px]:ms-2">
+          <h1 className="truncate font-display text-[17px] leading-tight font-semibold text-stone-900">{t.productName}</h1>
+          <p className="truncate text-xs text-stone-500">{label ?? t.demoBadge}</p>
         </div>
         {children}
         <ThemeButton />
@@ -38,7 +33,7 @@ export function Header({ label, wide, children }: { label?: string; wide?: boole
           lang={language === "ar" ? "en" : "ar"}
           aria-label={t.switchLanguageLabel}
           title={t.switchLanguageLabel}
-          className="press shrink-0 rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-teal-600"
+          className="press h-8 shrink-0 rounded-md px-2 text-sm font-medium sm:h-9 sm:px-2.5 text-stone-600 hover:bg-stone-100 hover:text-stone-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-clay-600"
         >
           {t.switchLanguage}
         </button>
@@ -56,7 +51,7 @@ function ThemeButton() {
 
   return (
     <button type="button" onClick={toggleTheme} aria-label={label} title={label} className={ICON_BUTTON}>
-      <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+      <svg viewBox="0 0 24 24" className="size-[18px]" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
         {theme === "dark" ? (
           <>
             <circle cx="12" cy="12" r="4" />
@@ -70,7 +65,7 @@ function ThemeButton() {
   );
 }
 
-/** Starts a new conversation. An icon, not a text button: on a 375 px phone the words crowd out the hotel name. */
+/** Starts a new conversation. An icon, not a text button: on a 375 px phone the words crowd out the name. */
 export function NewChatButton() {
   const t = useStrings();
   const reset = useChatStore((state) => state.reset);
@@ -79,7 +74,7 @@ export function NewChatButton() {
 
   return (
     <button type="button" onClick={reset} aria-label={t.newChat} title={t.newChat} className={ICON_BUTTON}>
-      <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+      <svg viewBox="0 0 24 24" className="size-[18px]" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
         <path d="M12 5v14M5 12h14" strokeLinecap="round" />
       </svg>
     </button>
@@ -90,7 +85,7 @@ export function NewChatButton() {
 export function PageLink({ href, label, icon }: { href: string; label: string; icon: "chat" | "staff" }) {
   return (
     <a href={href} aria-label={label} title={label} className={ICON_BUTTON}>
-      <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+      <svg viewBox="0 0 24 24" className="size-[18px]" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
         {icon === "chat" ? (
           <path d="M4 5h16v11H8l-4 4z" strokeLinejoin="round" />
         ) : (

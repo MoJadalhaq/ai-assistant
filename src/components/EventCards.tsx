@@ -1,69 +1,113 @@
+import type { ReactNode } from "react";
 import type { BookingCard as Booking, ChatEvent, TicketCard as Ticket } from "../../shared/api-types.ts";
 import type { Urgency } from "../../shared/types.ts";
 import { formatAmount, formatDate } from "../lib/format.ts";
 import { useStrings, useUiStore } from "../store/ui-store.ts";
 
 export function EventCard({ event }: { event: ChatEvent }) {
-  return event.type === "booking_created" ? <BookingCard booking={event.booking} /> : <TicketCard ticket={event.ticket} />;
+  return event.type === "booking_created" ? <BookingSlip booking={event.booking} /> : <TicketSlip ticket={event.ticket} />;
 }
 
-function BookingCard({ booking }: { booking: Booking }) {
-  const t = useStrings();
-  const language = useUiStore((state) => state.language);
-  const roomName = language === "ar" ? booking.room_name_ar : booking.room_name_en;
-  const details = [
-    // The arrow follows the reading direction: right to left in Arabic.
-    `${formatDate(booking.check_in, language)} ${language === "ar" ? "←" : "→"} ${formatDate(booking.check_out, language)}`,
-    t.booking.nights(booking.nights),
-    t.booking.guests(booking.guests),
-    ...(booking.rooms > 1 ? [t.booking.rooms(booking.rooms)] : []),
-  ];
+/** Shared by the booking and ticket slips. */
+export const URGENCY_DOT: Record<Urgency, string> = {
+  high: "bg-red-600 dark:bg-red-400",
+  normal: "bg-amber-500",
+  low: "bg-stone-400",
+};
 
+/**
+ * A booking or handoff, laid out like a printed slip: a header with what it is and its number, the
+ * details as label/value rows, and the small print at the bottom. It grows in a little over 300ms:
+ * the "it worked" moment, the one place the chat allows a slightly longer entrance.
+ */
+function Slip({ title, number, children, footer }: { title: string; number: ReactNode; children: ReactNode; footer: ReactNode }) {
   return (
-    <section className="w-full max-w-sm self-start rounded-2xl border border-teal-200 dark:border-teal-800 bg-teal-50 dark:bg-teal-950/50 p-4 text-slate-800 origin-top tabular-nums transition-[opacity,scale] duration-300 ease-out starting:scale-[0.96] starting:opacity-0">
-      <h2 className="text-sm font-semibold text-teal-800 dark:text-teal-200">✓ {t.booking.title}</h2>
-      <p className="mt-2 text-xs text-slate-500">{t.booking.reference}</p>
-      <p dir="ltr" className="text-start font-mono text-2xl font-semibold tracking-wider text-slate-900">
-        {booking.reference_code}
-      </p>
-      <p className="mt-2 font-medium">{roomName}</p>
-      <p className="text-sm text-slate-600">{details.join(" · ")}</p>
-      <p className="mt-2 text-sm">
-        <span className="font-semibold">
-          {t.booking.total}: {formatAmount(booking.total_sar, language)} {t.currency}
-        </span>{" "}
-        <span className="text-slate-500">
-          ({t.booking.vatIncluded(`${formatAmount(booking.vat_included_sar, language)} ${t.currency}`)})
-        </span>
-      </p>
-      <p className="mt-3 border-t border-teal-200 dark:border-teal-800 pt-2 text-xs text-slate-600">{t.booking.note}</p>
-      <DashboardLink />
+    <section className="w-full max-w-md origin-top self-start overflow-hidden rounded-xl border border-stone-200 bg-surface text-stone-800 tabular-nums transition-[opacity,scale] duration-300 ease-out starting:scale-[0.96] starting:opacity-0">
+      <header className="flex items-center justify-between gap-3 border-b border-stone-200 bg-stone-50 px-4 py-2.5">
+        <h2 className="text-sm font-semibold text-stone-900">{title}</h2>
+        {number}
+      </header>
+      <div className="px-4 py-3">{children}</div>
+      <footer className="space-y-1.5 border-t border-stone-200 px-4 py-2.5 text-xs leading-relaxed text-stone-500">{footer}</footer>
     </section>
   );
 }
 
-const URGENCY_STYLE: Record<Urgency, string> = {
-  high: "bg-red-100 dark:bg-red-900/40 text-red-800 dark:text-red-200",
-  normal: "bg-amber-100 dark:bg-amber-900/40 text-amber-900 dark:text-amber-200",
-  low: "bg-slate-200 text-slate-700",
-};
+function Rows({ children }: { children: ReactNode }) {
+  return <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-1.5 text-sm">{children}</dl>;
+}
 
-function TicketCard({ ticket }: { ticket: Ticket }) {
+function Row({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <>
+      <dt className="text-stone-500">{label}</dt>
+      <dd className="text-stone-900">{children}</dd>
+    </>
+  );
+}
+
+function BookingSlip({ booking }: { booking: Booking }) {
   const t = useStrings();
-  const urgency = (ticket.urgency in URGENCY_STYLE ? ticket.urgency : "normal") as Urgency;
+  const language = useUiStore((state) => state.language);
+  const party = [t.booking.guests(booking.guests), t.booking.nights(booking.nights), ...(booking.rooms > 1 ? [t.booking.rooms(booking.rooms)] : [])];
 
   return (
-    <section className="w-full max-w-sm self-start rounded-2xl border border-amber-200 dark:border-amber-900 bg-amber-50 dark:bg-amber-950/40 p-4 text-slate-800 origin-top tabular-nums transition-[opacity,scale] duration-300 ease-out starting:scale-[0.96] starting:opacity-0">
-      <h2 className="text-sm font-semibold text-amber-900 dark:text-amber-200">↗ {t.ticket.title}</h2>
-      <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
-        <span className="font-medium">{t.ticket.number(ticket.id)}</span>
-        <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${URGENCY_STYLE[urgency]}`}>
-          {t.ticket.urgency[urgency]}
-        </span>
-      </div>
-      <p className="mt-2 text-xs text-slate-600">{t.ticket.note}</p>
-      <DashboardLink />
-    </section>
+    <Slip
+      title={t.booking.title}
+      number={
+        <bdi dir="ltr" className="font-mono text-sm font-semibold tracking-wide text-clay-700 dark:text-clay-300">
+          {booking.reference_code}
+        </bdi>
+      }
+      footer={
+        <>
+          <p>{t.booking.note}</p>
+          <DashboardLink />
+        </>
+      }
+    >
+      <Rows>
+        <Row label={t.booking.room}>{language === "ar" ? booking.room_name_ar : booking.room_name_en}</Row>
+        <Row label={t.booking.stay}>
+          {/* The arrow follows the reading direction: right to left in Arabic. */}
+          {formatDate(booking.check_in, language)} {language === "ar" ? "←" : "→"} {formatDate(booking.check_out, language)}
+        </Row>
+        <Row label={t.booking.party}>{party.join(" · ")}</Row>
+        <Row label={t.booking.total}>
+          <span className="font-semibold">
+            {formatAmount(booking.total_sar, language)} {t.currency}
+          </span>{" "}
+          <span className="text-stone-500">({t.booking.vatIncluded(`${formatAmount(booking.vat_included_sar, language)} ${t.currency}`)})</span>
+        </Row>
+      </Rows>
+    </Slip>
+  );
+}
+
+function TicketSlip({ ticket }: { ticket: Ticket }) {
+  const t = useStrings();
+  const urgency = (ticket.urgency in URGENCY_DOT ? ticket.urgency : "normal") as Urgency;
+
+  return (
+    <Slip
+      title={t.ticket.title}
+      number={<span className="font-mono text-sm text-stone-500">#{ticket.id}</span>}
+      footer={
+        <>
+          <p>{t.ticket.note}</p>
+          <DashboardLink />
+        </>
+      }
+    >
+      <Rows>
+        <Row label={t.ticket.priority}>
+          <span className="inline-flex items-center gap-2">
+            <span className={`size-2 rounded-full ${URGENCY_DOT[urgency]}`} aria-hidden="true" />
+            {t.ticket.urgency[urgency]}
+          </span>
+        </Row>
+      </Rows>
+    </Slip>
   );
 }
 
@@ -75,9 +119,12 @@ function DashboardLink() {
       href="/staff"
       target="_blank"
       rel="noopener"
-      className="mt-2 inline-block text-xs font-medium text-teal-700 dark:text-teal-300 underline underline-offset-2"
+      className="inline-flex items-center gap-1 font-medium text-clay-700 underline-offset-2 hover:underline dark:text-clay-300"
     >
       {t.openDashboard}
+      <svg viewBox="0 0 24 24" className="size-3.5 rtl:-scale-x-100" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+        <path d="M5 12h13M13 6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
     </a>
   );
 }

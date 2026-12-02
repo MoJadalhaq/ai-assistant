@@ -15,6 +15,17 @@ export function formatDate(date: string, language: UiLanguage): string {
   return format.format(new Date(`${date}T00:00:00Z`));
 }
 
+/** '2026-12-02' becomes "Wednesday 2 December" or "الأربعاء 2 ديسمبر" (page titles). */
+export function formatLongDate(date: string, language: UiLanguage): string {
+  const format = new Intl.DateTimeFormat(LOCALES[language], {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    timeZone: "UTC",
+  });
+  return format.format(new Date(`${date}T00:00:00Z`));
+}
+
 /** A UTC timestamp shown in hotel time: "12 Nov, 14:05" or "12 نوفمبر، 14:05". */
 export function formatDateTime(iso: string, language: UiLanguage): string {
   const format = new Intl.DateTimeFormat(LOCALES[language], {

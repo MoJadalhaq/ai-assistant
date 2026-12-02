@@ -4,7 +4,7 @@ const AUTHOR_SITE = "https://portfolio.jadalhaq.com";
 const AUTHOR_GITHUB = "https://github.com/MoJadalhaq";
 const AUTHOR_LINKEDIN = "https://www.linkedin.com/in/mohammedjadalhaq/";
 
-const LINK = "font-medium text-teal-700 dark:text-teal-300 underline-offset-2 transition-colors hover:text-teal-900 dark:hover:text-teal-200 hover:underline";
+const LINK = "font-medium text-clay-700 underline-offset-2 transition-colors hover:text-clay-900 hover:underline dark:text-clay-300 dark:hover:text-clay-200";
 
 /** "Built by Mohammed Jadalhaq · GitHub · LinkedIn": who made the demo, for visitors from a CV or portfolio. */
 export function Credit({ className = "" }: { className?: string }) {
