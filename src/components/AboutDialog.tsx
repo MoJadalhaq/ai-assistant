@@ -49,7 +49,7 @@ export function AboutButton({ className = "", showDashboardLink = true }: { clas
                 <li key={item.text} className="text-stone-600">
                   {item.text}
                   {item.example && (
-                    <bdi dir="auto" className="mt-1.5 block rounded-md border border-stone-200 bg-canvas px-3 py-2 text-stone-800">
+                    <bdi dir="auto" className="mt-1.5 block rounded-md border border-stone-200 bg-stone-50 px-3 py-2 text-stone-800">
                       {item.example}
                     </bdi>
                   )}

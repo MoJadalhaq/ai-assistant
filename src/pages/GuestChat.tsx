@@ -6,7 +6,7 @@ import { Header, NewChatButton, PageLink } from "../components/Header.tsx";
 import { MessageItem, TypingIndicator } from "../components/Messages.tsx";
 import { STARTER_PROMPTS } from "../i18n/strings.ts";
 import { useChatStore } from "../store/chat-store.ts";
-import { useStrings } from "../store/ui-store.ts";
+import { useStrings, useUiStore } from "../store/ui-store.ts";
 
 export function GuestChat() {
   const t = useStrings();
@@ -45,6 +45,9 @@ export function GuestChat() {
 function Welcome() {
   const t = useStrings();
   const send = useChatStore((state) => state.send);
+  const language = useUiStore((state) => state.language);
+  // The page's own language first, then the other; each language stays together.
+  const prompts = language === "ar" ? [...STARTER_PROMPTS.ar, ...STARTER_PROMPTS.en] : [...STARTER_PROMPTS.en, ...STARTER_PROMPTS.ar];
 
   return (
     <section className="sm:pt-6">
@@ -57,7 +60,7 @@ function Welcome() {
 
       <h3 className="mt-9 text-xs font-medium text-stone-500 ltr:tracking-wider ltr:uppercase">{t.startersLabel}</h3>
       <ul className="mt-3 divide-y divide-stone-200 overflow-hidden rounded-xl border border-stone-200 bg-surface">
-        {STARTER_PROMPTS.map((prompt) => (
+        {prompts.map((prompt) => (
           <li key={prompt}>
             <button
               type="button"

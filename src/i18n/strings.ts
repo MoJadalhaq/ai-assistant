@@ -7,13 +7,14 @@ import type { StaffClientError } from "../api/staff-client.ts";
 
 export type UiLanguage = "ar" | "en";
 
-/** The brief's four examples. Shown in both UI languages on purpose: they show off code-switching. */
-export const STARTER_PROMPTS = [
-  "عندكم غرف فاضية الويكند الجاي لشخصين؟",
-  "What time is check-in, and do you have airport pickup?",
-  "أبغى أحجز suite لثلاث ليالي من الخميس",
-  "I want to speak to a manager",
-];
+/**
+ * The brief's four examples, grouped by language. Both groups show in either UI language on
+ * purpose (they show off the bilingual side); the page's own language comes first.
+ */
+export const STARTER_PROMPTS: Record<"ar" | "en", string[]> = {
+  ar: ["عندكم غرف فاضية الويكند الجاي لشخصين؟", "أبغى أحجز suite لثلاث ليالي من الخميس"],
+  en: ["What time is check-in, and do you have airport pickup?", "I want to speak to a manager"],
+};
 
 const en = {
   pageTitle: "AI Receptionist · Seaside Demo Hotel (demo)",

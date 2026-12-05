@@ -13,12 +13,13 @@ function isWeekendNight(night: string): boolean {
 }
 
 /**
- * Only the nights that need attention get colour: red when sold out, amber when a third or less is
- * left. Plenty of rooms is the normal case, so it stays plain text.
+ * Only the nights that need attention get colour: red when sold out, amber when few are left.
+ * "Few" is a quarter of the rooms or less, and always the last one: for a type with only 2 suites,
+ * one suite left is exactly what a revenue manager wants flagged. Plenty of rooms stays plain text.
  */
 function cellStyle(free: number, total: number): string {
   if (free <= 0) return "bg-red-50 text-red-700 dark:bg-red-950/50 dark:text-red-300";
-  if (free / total <= 1 / 3) return "bg-amber-50 text-amber-800 dark:bg-amber-950/50 dark:text-amber-200";
+  if (free <= Math.max(1, Math.round(total / 4))) return "bg-amber-50 text-amber-800 dark:bg-amber-950/50 dark:text-amber-200";
   return "text-stone-700";
 }
 

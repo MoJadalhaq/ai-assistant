@@ -34,7 +34,7 @@ export function ConversationView({ ticketId }: { ticketId: number }) {
   if (state.messages.length === 0) return <p className="mt-3 text-sm text-stone-500">{t.staff.conversation.empty}</p>;
 
   return (
-    <ol className="mt-3 max-h-96 space-y-4 overflow-y-auto rounded-lg border border-stone-200 bg-canvas p-4 transition-opacity duration-150 ease-out starting:opacity-0">
+    <ol className="mt-3 max-h-96 space-y-4 overflow-y-auto rounded-lg border border-stone-200 bg-stone-50 p-4 transition-opacity duration-150 ease-out starting:opacity-0">
       {state.messages.map((message, index) => (
         <li key={index} className="text-sm">
           <p className="flex items-baseline justify-between gap-3 text-xs">
