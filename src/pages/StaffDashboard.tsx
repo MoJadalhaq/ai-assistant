@@ -57,7 +57,7 @@ export function StaffDashboard() {
             <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-stone-500">
               {overview && <span>{formatLongDate(overview.today, language)}</span>}
               <span className={`inline-flex items-center gap-1.5 ${offline ? "text-red-700 dark:text-red-300" : ""}`} aria-live="polite">
-                <span className={`size-1.5 rounded-full ${offline ? "bg-red-500" : "bg-emerald-500"}`} aria-hidden="true" />
+                <span className={`size-1.5 rounded-full ${offline ? "bg-red-500" : "bg-seafoam-500"}`} aria-hidden="true" />
                 {offline ? t.staff.offline : t.staff.live}
               </span>
             </p>
@@ -76,7 +76,7 @@ export function StaffDashboard() {
           {t.staff.demoNotice} <AboutButton showDashboardLink={false} />
         </p>
         {notice && (
-          <p role="status" className={`mt-2 text-sm ${notice.error ? "text-red-700 dark:text-red-300" : "text-clay-700 dark:text-clay-300"}`}>
+          <p role="status" className={`mt-2 text-sm ${notice.error ? "text-red-700 dark:text-red-300" : "text-navy-700 dark:text-navy-300"}`}>
             {notice.text}
           </p>
         )}
@@ -91,7 +91,7 @@ export function StaffDashboard() {
           <TabButton active={tab === "tickets"} onClick={() => setTab("tickets")}>
             {t.staff.tickets}
             {openTickets > 0 && (
-              <span className="ms-2 rounded-full bg-clay-700 px-1.5 py-px text-[11px] font-semibold text-white" aria-label={t.staff.openCount(openTickets)}>
+              <span className="ms-2 rounded-full bg-navy-700 px-1.5 py-px dark:bg-navy-600 text-[11px] font-semibold text-white" aria-label={t.staff.openCount(openTickets)}>
                 {openTickets}
               </span>
             )}
@@ -184,9 +184,9 @@ const bookingKey = (booking: StaffBooking) => `booking-${booking.id}`;
  * 8px above (300ms). @starting-style only applies when the row is first added to the page, so rows
  * that were there at load, and the 5-second refreshes, never move.
  */
-const ARRIVAL = "bg-clay-50 dark:bg-clay-950/40 starting:-translate-y-2 starting:opacity-0";
+const ARRIVAL = "bg-seafoam-50 dark:bg-seafoam-950/60 starting:-translate-y-2 starting:opacity-0";
 
-/** Underlined tabs: the active one is marked by a clay line on the shared border, nothing else. */
+/** Underlined tabs: the active one is marked by a navy line on the shared border, nothing else. */
 function TabButton({ active, onClick, children }: { active: boolean; onClick: () => void; children: ReactNode }) {
   return (
     <button
@@ -194,7 +194,7 @@ function TabButton({ active, onClick, children }: { active: boolean; onClick: ()
       role="tab"
       aria-selected={active}
       onClick={onClick}
-      className={`-mb-px flex items-center border-b-2 pb-2.5 text-sm font-medium whitespace-nowrap transition-colors ${active ? "border-clay-700 text-stone-900 dark:border-clay-400" : "border-transparent text-stone-500 hover:text-stone-800"}`}
+      className={`-mb-px flex items-center border-b-2 pb-2.5 text-sm font-medium whitespace-nowrap transition-colors ${active ? "border-navy-700 text-stone-900 dark:border-navy-400" : "border-transparent text-stone-500 hover:text-stone-800"}`}
     >
       {children}
     </button>
@@ -264,7 +264,7 @@ function TicketRow({
       <div className="text-sm">
         <p className="flex items-center gap-2 text-xs text-stone-500">
           <span className="font-mono">#{ticket.id}</span>
-          {isNew && <span className="font-medium text-clay-700 dark:text-clay-300">{t.staff.isNew}</span>}
+          {isNew && <span className="font-medium text-seafoam-700 dark:text-seafoam-300">{t.staff.isNew}</span>}
         </p>
         <p className="mt-1 flex items-center gap-2 font-medium text-stone-900">
           <span className={`size-2 shrink-0 rounded-full ${URGENCY_DOT[ticket.urgency]}`} aria-hidden="true" />
@@ -309,7 +309,7 @@ function TicketRow({
               type="button"
               onClick={() => setShowChat(!showChat)}
               aria-expanded={showChat}
-              className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-clay-700 hover:text-clay-900 dark:text-clay-300 dark:hover:text-clay-200"
+              className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-navy-700 hover:text-navy-900 dark:text-navy-300 dark:hover:text-navy-200"
             >
               <svg
                 viewBox="0 0 24 24"
@@ -348,7 +348,7 @@ function TicketRow({
 
 const STATUS_DOT: Record<BookingStatus, string> = {
   hold: "bg-amber-500",
-  confirmed: "bg-emerald-600 dark:bg-emerald-400",
+  confirmed: "bg-seafoam-600 dark:bg-seafoam-300",
   cancelled: "bg-stone-400",
 };
 
@@ -388,7 +388,7 @@ function BookingTable({ overview, isNew }: { overview: StaffOverview; isNew: (ke
                   <bdi className="font-mono font-medium text-stone-900">{booking.referenceCode}</bdi>
                   <span className="mt-0.5 block text-xs text-stone-500">
                     {booking.fromChat ? t.staff.fromChat : t.staff.sample}
-                    {fresh && <span className="font-medium text-clay-700 dark:text-clay-300"> · {t.staff.isNew}</span>}
+                    {fresh && <span className="font-medium text-seafoam-700 dark:text-seafoam-300"> · {t.staff.isNew}</span>}
                   </span>
                 </td>
                 <td className="px-4 py-3 whitespace-nowrap">

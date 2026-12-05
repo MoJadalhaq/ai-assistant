@@ -38,7 +38,7 @@ export function ConversationView({ ticketId }: { ticketId: number }) {
       {state.messages.map((message, index) => (
         <li key={index} className="text-sm">
           <p className="flex items-baseline justify-between gap-3 text-xs">
-            <span className={`font-medium ${message.role === "guest" ? "text-stone-900" : "text-clay-700 dark:text-clay-300"}`}>
+            <span className={`font-medium ${message.role === "guest" ? "text-stone-900" : "text-navy-700 dark:text-navy-300"}`}>
               {message.role === "guest" ? t.staff.conversation.guest : t.staff.conversation.assistant}
             </span>
             <span className="text-stone-500">{formatDateTime(message.at, language)}</span>

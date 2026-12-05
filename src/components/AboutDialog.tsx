@@ -21,7 +21,7 @@ export function AboutButton({ className = "", showDashboardLink = true }: { clas
       <button
         type="button"
         onClick={() => dialog.current?.showModal()}
-        className={`font-medium text-clay-700 underline underline-offset-2 transition-colors hover:text-clay-900 dark:text-clay-300 dark:hover:text-clay-200 ${className}`}
+        className={`font-medium text-navy-700 underline underline-offset-2 transition-colors hover:text-navy-900 dark:text-navy-300 dark:hover:text-navy-200 ${className}`}
       >
         {t.about.open}
       </button>
@@ -63,21 +63,21 @@ export function AboutButton({ className = "", showDashboardLink = true }: { clas
             <Credit className="mt-6 border-t border-stone-200 pt-4 text-stone-600" />
 
             <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
-              <a href={REPO_URL} target="_blank" rel="noopener" className="font-medium text-clay-700 underline-offset-2 transition-colors hover:text-clay-900 hover:underline dark:text-clay-300 dark:hover:text-clay-200">
+              <a href={REPO_URL} target="_blank" rel="noopener" className="font-medium text-navy-700 underline-offset-2 transition-colors hover:text-navy-900 hover:underline dark:text-navy-300 dark:hover:text-navy-200">
                 {t.about.github}
               </a>
-              <a href={ARCHITECTURE_URL} target="_blank" rel="noopener" className="font-medium text-clay-700 underline-offset-2 transition-colors hover:text-clay-900 hover:underline dark:text-clay-300 dark:hover:text-clay-200">
+              <a href={ARCHITECTURE_URL} target="_blank" rel="noopener" className="font-medium text-navy-700 underline-offset-2 transition-colors hover:text-navy-900 hover:underline dark:text-navy-300 dark:hover:text-navy-200">
                 {t.about.architecture}
               </a>
               {showDashboardLink && (
-                <a href="/staff" className="font-medium text-clay-700 underline-offset-2 transition-colors hover:text-clay-900 hover:underline dark:text-clay-300 dark:hover:text-clay-200">
+                <a href="/staff" className="font-medium text-navy-700 underline-offset-2 transition-colors hover:text-navy-900 hover:underline dark:text-navy-300 dark:hover:text-navy-200">
                   {t.about.dashboard}
                 </a>
               )}
               <button
                 type="button"
                 onClick={close}
-                className="press ms-auto h-9 rounded-md bg-clay-700 px-4 font-medium text-white hover:bg-clay-800"
+                className="press ms-auto h-9 rounded-md bg-navy-700 px-4 font-medium text-white hover:bg-navy-800 dark:bg-navy-600 dark:hover:bg-navy-500"
               >
                 {t.about.close}
               </button>

@@ -36,7 +36,7 @@ export function Composer() {
     <footer className="border-t border-stone-200 bg-surface pb-[env(safe-area-inset-bottom)]">
       <form onSubmit={submit} className="mx-auto max-w-2xl px-4 pt-3">
         {/* One field: the text box and its send button share a border, and the whole field shows focus. */}
-        <div className="flex items-end gap-2 rounded-xl border border-stone-300 bg-canvas p-1.5 ps-3.5 transition-[border-color,background-color,box-shadow] duration-150 focus-within:border-clay-600 focus-within:bg-surface focus-within:ring-3 focus-within:ring-clay-600/15">
+        <div className="flex items-end gap-2 rounded-xl border border-stone-300 bg-canvas p-1.5 ps-3.5 transition-[border-color,background-color,box-shadow] duration-150 focus-within:border-navy-600 focus-within:bg-surface focus-within:ring-3 focus-within:ring-seafoam-300/50 dark:focus-within:border-navy-400 dark:focus-within:ring-seafoam-300/20">
           <textarea
             ref={input}
             dir="auto"
@@ -56,7 +56,7 @@ export function Composer() {
             type="submit"
             disabled={!text.trim() || pending}
             aria-label={t.send}
-            className="press flex size-9 shrink-0 items-center justify-center rounded-lg bg-clay-700 text-white hover:bg-clay-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-clay-600 disabled:bg-stone-200 disabled:text-stone-400"
+            className="press flex size-9 shrink-0 items-center justify-center rounded-lg bg-navy-700 text-white hover:bg-navy-800 dark:bg-navy-600 dark:hover:bg-navy-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-600 disabled:bg-stone-200 disabled:text-stone-400 dark:disabled:bg-stone-200 dark:disabled:text-stone-400"
           >
             {/* The arrow points the way text flows, so it flips in Arabic. */}
             <svg viewBox="0 0 24 24" className="size-[18px] rtl:-scale-x-100" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">

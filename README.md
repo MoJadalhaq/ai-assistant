@@ -9,7 +9,7 @@
 An AI receptionist for a hotel in Jeddah that chats with guests in Saudi dialect (Hijazi, Najdi), formal Arabic, English, or a mix of them in one sentence. It answers questions from the hotel's knowledge base, checks which rooms are free, creates booking holds, and hands difficult conversations to staff with a summary in both languages. Staff see bookings and handoffs arrive on a live dashboard.
 
 <p align="center">
-  <img src="docs/images/chat-booking-ar.png" alt="A guest books a sea-view room in Hijazi Arabic; the chat shows the booking slip with reference SDH-WX4H" width="300">
+  <img src="docs/images/chat-booking-ar.png" alt="A guest books a sea-view room in Hijazi Arabic; the chat shows the booking slip with reference SDH-SNB3" width="300">
   &nbsp;
   <img src="docs/images/staff-dashboard.png" alt="The staff dashboard: key numbers, and a new high-priority complaint from the chat with its summary in English and Arabic and the conversation behind it" width="520">
 </p>

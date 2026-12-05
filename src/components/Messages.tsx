@@ -13,7 +13,7 @@ const ENTER = "transition-[opacity,translate] duration-200 ease-out starting:tra
 
 /** The guest's own words: the one place the accent colour fills a large area. */
 function GuestMessage({ children }: { children: ReactNode }) {
-  return <div className={`max-w-[85%] self-end rounded-2xl rounded-ee-md bg-clay-700 px-3.5 py-2.5 text-white ${ENTER}`}>{children}</div>;
+  return <div className={`max-w-[85%] self-end rounded-2xl rounded-ee-md bg-navy-700 px-3.5 dark:bg-navy-600 py-2.5 text-white ${ENTER}`}>{children}</div>;
 }
 
 /**
@@ -25,7 +25,7 @@ function FrontDeskMessage({ children }: { children: ReactNode }) {
   return (
     <div className={`max-w-[92%] self-start ${ENTER}`}>
       <p className="mb-1 flex items-center gap-1.5 text-xs font-medium text-stone-500">
-        <span className="size-1.5 rounded-full bg-clay-600 dark:bg-clay-400" aria-hidden="true" />
+        <span className="size-1.5 rounded-full bg-seafoam-500 dark:bg-seafoam-300" aria-hidden="true" />
         {t.assistantName}
       </p>
       <div className="text-[15px] text-stone-800">{children}</div>

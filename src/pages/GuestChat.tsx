@@ -52,7 +52,7 @@ function Welcome() {
   return (
     <section className="sm:pt-6">
       {/* Uppercase and wide tracking only in left-to-right text: spacing out Arabic letters breaks their joins. */}
-      <p className="text-xs font-medium text-clay-700 dark:text-clay-300 ltr:tracking-wider ltr:uppercase">{t.welcomeEyebrow}</p>
+      <p className="text-xs font-medium text-navy-700 dark:text-navy-300 ltr:tracking-wider ltr:uppercase">{t.welcomeEyebrow}</p>
       <h2 className="mt-2 font-display text-[26px] leading-snug font-semibold tracking-[-0.01em] text-stone-900 sm:text-[30px]">
         {t.welcomeTitle}
       </h2>
@@ -65,7 +65,7 @@ function Welcome() {
             <button
               type="button"
               onClick={() => void send(prompt)}
-              className="group flex w-full items-center gap-3 px-4 py-3.5 text-start text-[15px] text-stone-800 transition-colors hover:bg-stone-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-clay-600 active:bg-stone-100"
+              className="group flex w-full items-center gap-3 px-4 py-3.5 text-start text-[15px] text-stone-800 transition-colors hover:bg-stone-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-navy-600 active:bg-stone-100"
             >
               <span dir="auto" className="flex-1">
                 {prompt}
@@ -73,7 +73,7 @@ function Welcome() {
               {/* Points the way text flows, so it flips in Arabic; nudges toward the reader on hover. */}
               <svg
                 viewBox="0 0 24 24"
-                className="size-4 shrink-0 text-stone-400 transition-[translate,color] duration-200 ease-out group-hover:translate-x-0.5 group-hover:text-clay-700 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5 dark:group-hover:text-clay-300"
+                className="size-4 shrink-0 text-stone-400 transition-[translate,color] duration-200 ease-out group-hover:translate-x-0.5 group-hover:text-navy-700 rtl:-scale-x-100 rtl:group-hover:-translate-x-0.5 dark:group-hover:text-navy-300"
                 fill="none"
                 stroke="currentColor"
                 strokeWidth="2"

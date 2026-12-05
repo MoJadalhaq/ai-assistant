@@ -4,7 +4,7 @@ import { useStrings, useUiStore } from "../store/ui-store.ts";
 
 /** Every header control looks the same: a quiet square that only shows a background on hover. */
 const ICON_BUTTON =
-  "press flex size-8 shrink-0 items-center justify-center rounded-md sm:size-9 text-stone-500 hover:bg-stone-100 hover:text-stone-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-clay-600";
+  "press flex size-8 shrink-0 items-center justify-center rounded-md sm:size-9 text-stone-500 hover:bg-stone-100 hover:text-stone-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-600";
 
 /**
  * Shared by both pages. The product name, then one line of plain text: which hotel and that it's
@@ -33,7 +33,7 @@ export function Header({ label, wide, children }: { label?: string; wide?: boole
           lang={language === "ar" ? "en" : "ar"}
           aria-label={t.switchLanguageLabel}
           title={t.switchLanguageLabel}
-          className="press h-8 shrink-0 rounded-md px-2 text-sm font-medium sm:h-9 sm:px-2.5 text-stone-600 hover:bg-stone-100 hover:text-stone-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-clay-600"
+          className="press h-8 shrink-0 rounded-md px-2 text-sm font-medium sm:h-9 sm:px-2.5 text-stone-600 hover:bg-stone-100 hover:text-stone-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-600"
         >
           {t.switchLanguage}
         </button>

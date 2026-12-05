@@ -55,7 +55,7 @@ function BookingSlip({ booking }: { booking: Booking }) {
     <Slip
       title={t.booking.title}
       number={
-        <bdi dir="ltr" className="font-mono text-sm font-semibold tracking-wide text-clay-700 dark:text-clay-300">
+        <bdi dir="ltr" className="font-mono text-sm font-semibold tracking-wide text-navy-700 dark:text-navy-300">
           {booking.reference_code}
         </bdi>
       }
@@ -119,7 +119,7 @@ function DashboardLink() {
       href="/staff"
       target="_blank"
       rel="noopener"
-      className="inline-flex items-center gap-1 font-medium text-clay-700 underline-offset-2 hover:underline dark:text-clay-300"
+      className="inline-flex items-center gap-1 font-medium text-navy-700 underline-offset-2 hover:underline dark:text-navy-300"
     >
       {t.openDashboard}
       <svg viewBox="0 0 24 24" className="size-3.5 rtl:-scale-x-100" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">

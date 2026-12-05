@@ -12,22 +12,53 @@
   --font-sans: "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif;
   --font-display: "IBM Plex Serif", "IBM Plex Sans Arabic", ui-serif, Georgia, serif;
 
-  /* Colour. Warm stone neutrals, plus one accent used sparingly: clay, a Red Sea coast terracotta.
-     It marks the guest's messages, primary buttons, links and the few things that need attention.
-     Everything else is neutral, so the accent means something when it appears. */
-  --color-canvas: oklch(97.6% 0.008 80); /* page background: warm off-white */
+  /* Colour: a seaside palette of three.
+     - Deep ocean navy #1B365D (navy-700): the guest's messages, primary buttons, links, active tabs.
+     - Warm sand #E8DDD1 (stone-200): every line and border; the page is a lighter tint of it, so
+       small grey text keeps a readable contrast (WCAG AA).
+     - Seafoam #A7C4BC (seafoam-300): the calm details: new arrivals, the live dot, the front desk's
+       dot, the focus glow on the message box.
+     Body text is a deep navy ink rather than black, so text and accent belong together.
+     The neutral scale keeps Tailwind's "stone" name (the components use it) but is redefined below
+     as sand at the light end and navy ink at the dark end. */
+  --color-canvas: #f6f0e9; /* page background: a light tint of the sand */
   --color-surface: #ffffff; /* panels, the header, the composer */
-  --color-clay-50: oklch(97.4% 0.013 52);
-  --color-clay-100: oklch(94.4% 0.03 50);
-  --color-clay-200: oklch(88.8% 0.058 47);
-  --color-clay-300: oklch(80.8% 0.092 45);
-  --color-clay-400: oklch(71% 0.128 43);
-  --color-clay-500: oklch(62% 0.146 41);
-  --color-clay-600: oklch(54% 0.142 39);
-  --color-clay-700: oklch(47% 0.128 38);
-  --color-clay-800: oklch(40% 0.108 37);
-  --color-clay-900: oklch(33.5% 0.088 36);
-  --color-clay-950: oklch(24% 0.062 35);
+
+  --color-navy-50: #f2f5fa;
+  --color-navy-100: #e1e8f2;
+  --color-navy-200: #c4d1e4;
+  --color-navy-300: #9db3d3;
+  --color-navy-400: #6f8db9;
+  --color-navy-500: #4a6d9e;
+  --color-navy-600: #2f5283;
+  --color-navy-700: #1b365d;
+  --color-navy-800: #152b4a;
+  --color-navy-900: #10213a;
+  --color-navy-950: #0a1628;
+
+  --color-seafoam-50: #f1f7f5;
+  --color-seafoam-100: #e0ede9;
+  --color-seafoam-200: #c6dcd5;
+  --color-seafoam-300: #a7c4bc;
+  --color-seafoam-400: #84a99f;
+  --color-seafoam-500: #658d83;
+  --color-seafoam-600: #4f7268;
+  --color-seafoam-700: #3f5c54;
+  --color-seafoam-800: #344b45;
+  --color-seafoam-900: #2b3e39;
+  --color-seafoam-950: #172421;
+
+  --color-stone-50: #faf6f1; /* table heads, slip headers, quiet fills */
+  --color-stone-100: #f1eae1; /* hover */
+  --color-stone-200: #e8ddd1; /* warm sand: lines and borders */
+  --color-stone-300: #d5c6b5; /* strong borders */
+  --color-stone-400: #a89a8a;
+  --color-stone-500: #6f655b; /* faint text: 5.3:1 on the page */
+  --color-stone-600: #5a524a; /* muted text */
+  --color-stone-700: #463f39;
+  --color-stone-800: #2a3343;
+  --color-stone-900: #182234; /* main text: deep navy ink */
+  --color-stone-950: #0d1524;
 
   /* Motion: one set of curves for the whole site, so everything moves the same way.
      A strong ease-out starts fast (the interface answers at once) and settles softly.
@@ -52,25 +83,25 @@ html {
   color-scheme: light;
 }
 
-/* Dark theme. Instead of a dark: variant on every grey, the stone scale is flipped: the light
-   stones become dark ones and the other way round. So text-stone-900 (body text) turns light and
-   bg-stone-50 turns dark everywhere at once, with the same steps between shades. The clay accent
-   is used both as a fill and as text, so it gets explicit dark: variants in the components.
-   Values are Tailwind's own stone palette. */
+/* Dark theme, "the sea at night". Instead of a dark: variant on every grey, the neutral scale is
+   flipped: deep navy for the backgrounds and lines, sand for the text. So text-stone-900 (body text)
+   turns light sand and bg-stone-50 turns dark navy everywhere at once, with the same steps between
+   shades. Navy and seafoam are used both as fills and as text, so they get explicit dark: variants
+   in the components. */
 html[data-theme="dark"] {
   color-scheme: dark;
-  --color-canvas: oklch(15.6% 0.004 52); /* between stone-950 and stone-900 */
-  --color-surface: oklch(21.6% 0.006 56.043); /* stone-900 */
-  --color-stone-50: oklch(18.5% 0.005 54); /* table heads, slip headers: a step below the surface */
-  --color-stone-100: oklch(26.8% 0.007 34.298); /* stone-800: hover, shading */
-  --color-stone-200: oklch(32% 0.008 50); /* lines and borders */
-  --color-stone-300: oklch(40% 0.01 60); /* strong borders */
-  --color-stone-400: oklch(55.3% 0.013 58.071); /* stone-500 */
-  --color-stone-500: oklch(70.9% 0.01 56.259); /* stone-400: faint text */
-  --color-stone-600: oklch(86.9% 0.005 56.366); /* stone-300: muted text */
-  --color-stone-700: oklch(92.3% 0.003 48.717); /* stone-200 */
-  --color-stone-800: oklch(97% 0.001 106.424); /* stone-100 */
-  --color-stone-900: oklch(98.5% 0.001 106.423); /* stone-50: main text */
+  --color-canvas: #0a1220;
+  --color-surface: #111b2c;
+  --color-stone-50: #0d1726; /* table heads, slip headers: a step below the surface */
+  --color-stone-100: #172338; /* hover, shading */
+  --color-stone-200: #213049; /* lines and borders */
+  --color-stone-300: #2f405c; /* strong borders */
+  --color-stone-400: #5a6b85;
+  --color-stone-500: #9aa6b8; /* faint text */
+  --color-stone-600: #cbc2b6; /* muted text: sand */
+  --color-stone-700: #ddd5ca;
+  --color-stone-800: #ece5dc;
+  --color-stone-900: #f6f0e9; /* main text: light sand */
   --color-stone-950: #ffffff;
 }
 
@@ -119,18 +150,18 @@ body {
   }
 }
 .about-dialog::backdrop {
-  background-color: rgb(28 25 23 / 0);
+  background-color: rgb(10 18 32 / 0);
   transition-property: background-color, display, overlay;
   transition-duration: 150ms;
   transition-behavior: allow-discrete;
 }
 .about-dialog[open]::backdrop {
-  background-color: rgb(28 25 23 / 0.5);
+  background-color: rgb(10 18 32 / 0.5);
   transition-duration: 250ms;
 }
 @starting-style {
   .about-dialog[open]::backdrop {
-    background-color: rgb(28 25 23 / 0);
+    background-color: rgb(10 18 32 / 0);
   }
 }
 
